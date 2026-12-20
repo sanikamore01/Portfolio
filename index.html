@@ -326,23 +326,83 @@
       }
         
       /* Skeleton loader for images */
-      .image-skeleton {
-       background: linear-gradient(
+      
+
+  .image-skeleton {
+  background: linear-gradient(
     90deg,
-    #e5e7eb 25%,
-    #f3f4f6 50%,
-    #e5e7eb 75%
+    #273244 25%,
+    #465469 50%,
+    #273244 75%
   );
+
   background-size: 200% 100%;
-  animation: skeleton-loading 1.5s infinite;
+  animation: skeleton-loading 1.5s linear infinite;
+  color: transparent;
 }
 
 @keyframes skeleton-loading {
   0% {
     background-position: 200% 0;
   }
+
   100% {
     background-position: -200% 0;
+  }
+}
+
+/* Disable animation for reduced-motion users */
+
+@media (prefers-reduced-motion: reduce) {
+  .image-skeleton {
+    animation: none;
+  }
+}
+/* Keep skeleton over the entire image area */
+
+div:has(> img.image-skeleton) {
+  position: relative;
+}
+
+div:has(> img.image-skeleton)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+
+  background: linear-gradient(
+    90deg,
+    #273244 25%,
+    #465469 50%,
+    #273244 75%
+  );
+
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s linear infinite;
+}
+
+div > img.image-skeleton {
+  visibility: hidden;
+}
+
+/* Keep decorative background loaders subtle */
+
+div:has(> img.image-skeleton[aria-hidden="true"])::before {
+  opacity: 0.35;
+}
+
+/* Reserve space for the GitHub contributions image */
+
+img[src*="ghchart.rshah.org"] {
+  aspect-ratio: 728 / 128;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  div:has(> img.image-skeleton)::before {
+    animation: none;
   }
 }
     </style>
@@ -533,7 +593,7 @@
               >
               <img
                  id="hero-image"
-                src="https://media.licdn.com/dms/image/v2/D4D03AQHXERy7W4i-zw/profile-displayphoto-scale_400_400/B4DZxiZBFNKEAk-/0/1771177253809?e=1781740800&v=beta&t=UvkyEGTJWhjP5xNfg_ASVXZxKrE8NUEwLXaTkGQFxAw"
+                src="images/hero.png"
                 alt="Sanika More"
                 class="w-full h-full object-cover image-skeleton"
               />
@@ -597,7 +657,7 @@
                 class="w-64 h-64 md:w-80 md:h-80 rounded-2xl overflow-hidden border-4 border-green-400 shadow-2xl transform rotate-3"
               >
                 <img
-                  src="https://www.magnific.com/vectors/female-programmer "
+                 src="images/about.png"
                   alt="Sanika More"
                   class="w-full h-full object-cover image-skeleton"
                 />
@@ -1109,9 +1169,12 @@
               <div
                 class="h-40 md:h-48 bg-gradient-to-r from-green-900 to-green-800 flex items-center justify-center relative overflow-hidden"
               >
-                <div
-                  class="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80')] bg-cover bg-center"
-                ></div>
+                <img
+                 src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80"
+                 alt=""
+                  class="absolute inset-0 w-full h-full object-cover opacity-20 image-skeleton"
+                  aria-hidden="true"
+                />
                 <div class="relative z-10 text-center p-4 md:p-6">
                   <div
                     class="w-16 h-16 md:w-20 md:h-20 mx-auto rounded-full bg-gradient-to-br from-green-400 to-blue-500 flex items-center justify-center mb-3 md:mb-4 shadow-lg"
@@ -1166,9 +1229,12 @@
               <div
                 class="h-40 md:h-48 bg-gradient-to-r from-purple-900 to-purple-800 flex items-center justify-center relative overflow-hidden"
               >
-                <div
-                  class="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80')] bg-cover bg-center"
-                ></div>
+                <img
+                  src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80"
+                  alt=""
+                  class="absolute inset-0 w-full h-full object-cover opacity-20 image-skeleton"
+                  aria-hidden="true"
+/>
                 <div class="relative z-10 text-center p-4 md:p-6">
                   <div
                     class="w-16 h-16 md:w-20 md:h-20 mx-auto rounded-full bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center mb-3 md:mb-4 shadow-lg"
@@ -2654,18 +2720,39 @@
 </script>
 
 <script>
-  document.querySelectorAll("img.image-skeleton").forEach((img) => {
-    if (img.complete) {
-      img.classList.remove("image-skeleton");
-    } else {
-      img.addEventListener("load", () => {
-        img.classList.remove("image-skeleton");
-      });
+  document.querySelectorAll("img").forEach((img) => {
 
-      img.addEventListener("error", () => {
+    function updateImageState() {
+      if (!img.complete) {
+        img.classList.add("image-skeleton");
+        return;
+      }
+
+      if (img.naturalWidth > 0) {
         img.classList.remove("image-skeleton");
-      });
+      } else {
+        if (
+          img.id === "hero-image" &&
+          img.getAttribute("src") !== "images/hero.png"
+        ) {
+          img.classList.add("image-skeleton");
+          img.src = "images/hero.png";
+          return;
+        }
+
+        img.classList.remove("image-skeleton");
+      }
     }
+
+    img.addEventListener("load", updateImageState);
+    img.addEventListener("error", updateImageState);
+
+    new MutationObserver(updateImageState).observe(img, {
+      attributes: true,
+      attributeFilter: ["src"]
+    });
+
+    updateImageState();
   });
 </script>
   </body>
