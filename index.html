@@ -909,7 +909,7 @@ img[src*="ghchart.rshah.org"] {
                 Bachelor's in Computer Engineering
               </h3>
               <p class="text-blue-400 text-sm mb-2">
-                DKTE Society's Textile & Engineering Institute
+                Dr.D.Y.Patil College of Engineering
               </p>
               <p class="text-gray-300 text-sm">
                 Currently pursuing advanced studies in computer science with
@@ -2215,23 +2215,23 @@ img[src*="ghchart.rshah.org"] {
           <div class="lg:w-3/5">
             <form
               id="contact-form"
-              action=""
+              action="https://formspree.io/f/xgaynlrd"
               method="POST"
               class="bg-gray-800 bg-opacity-50 backdrop-blur-sm p-8 rounded-xl border border-gray-700"
             >
               <!-- FormSubmit Configuration -->
-              <input type="hidden" name="_captcha" value="false" />
-              <input
-                type="hidden"
-                name="_next"
-                value="https://yourportfolio.com/thank-you.html"
-              />
-              <input
-                type="hidden"
-                name="_subject"
-                value="New Portfolio Message"
-              />
-              <input type="hidden" name="_template" value="table" />
+                <input type="hidden" name="_captcha" value="false" />
+                <input
+                  type="hidden"
+                  name="_next"
+                  value="https://yourportfolio.com/thank-you.html"
+                />
+                <input
+                  type="hidden"
+                  name="_subject"
+                  value="New Portfolio Message"
+                />
+                <input type="hidden" name="_template" value="table" />
 
               <!-- Your form fields -->
               <div class="grid md:grid-cols-2 gap-6 mb-6">
@@ -2295,27 +2295,8 @@ img[src*="ghchart.rshah.org"] {
               </button>
             </form>
 
-            <script>
-              // Enhanced form handling
-              document
-                .getElementById("contact-form")
-                .addEventListener("submit", function (e) {
-                  const form = e.target;
-                  const submitBtn = form.querySelector('button[type="submit"]');
-                  const originalBtnText = submitBtn.innerHTML;
-
-                  // Show loading state
-                  submitBtn.innerHTML =
-                    '<i class="fas fa-spinner fa-spin mr-2"></i> Sending...';
-                  submitBtn.disabled = true;
-
-                  // Fallback if FormSubmit fails
-                  setTimeout(() => {
-                    submitBtn.innerHTML = originalBtnText;
-                    submitBtn.disabled = false;
-                  }, 10000);
-                });
-            </script>
+            
+              
           </div>
         </div>
       </div>
@@ -2659,25 +2640,49 @@ img[src*="ghchart.rshah.org"] {
         });
       });
 
-      // Form submission
-      const contactForm = document.getElementById("contact-form");
+      // Form submission using Formspree
 
-      contactForm.addEventListener("submit", (e) => {
-        e.preventDefault();
+const contactForm = document.getElementById("contact-form");
 
-        // Get form values
-        const name = document.getElementById("name").value;
-        const email = document.getElementById("email").value;
-        const subject = document.getElementById("subject").value;
-        const message = document.getElementById("message").value;
+contactForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
 
-        // Here you would typically send the form data to a server
-        console.log({ name, email, subject, message });
+  const submitBtn = contactForm.querySelector('button[type="submit"]');
 
-        // Show success message
-        alert("Thank you for your message! I'll get back to you soon.");
-        contactForm.reset();
-      });
+  if (submitBtn.disabled) return;
+
+  const originalBtnText = submitBtn.innerHTML;
+
+  submitBtn.innerHTML =
+    '<i class="fas fa-spinner fa-spin mr-2"></i> Sending...';
+
+  submitBtn.disabled = true;
+
+  try {
+    const response = await fetch(contactForm.action, {
+      method: "POST",
+      body: new FormData(contactForm),
+      headers: {
+        Accept: "application/json"
+      }
+    });
+
+    if (response.ok) {
+      alert("Thank you! Your message has been sent successfully.");
+      contactForm.reset();
+    } else {
+      alert("Unable to send your message. Please try again.");
+    }
+
+  } catch (error) {
+    console.error("Form submission error:", error);
+    alert("Something went wrong. Please try again later.");
+
+  } finally {
+    submitBtn.innerHTML = originalBtnText;
+    submitBtn.disabled = false;
+  }
+});
 
       // Intersection Observer for scroll animations
       const observerOptions = {
